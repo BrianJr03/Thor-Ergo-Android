@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application>
+        <!-- Debug builds speak contract v2 (auto-open) already, for testing with a debug Command Panel that does.
+             Release stays at 1 until Command Panel ships v2 (#148). -->
+        <service android:name=".plugin.PanelPluginService">
+            <meta-data
+                android:name="jr.brian.commandpanel.plugin.VERSION"
+                android:value="2"
+                tools:replace="android:value" />
+            <meta-data
+                android:name="jr.brian.commandpanel.plugin.AUTO_SHOW"
+                android:value="true" />
+        </service>
+
         <!-- Debug builds only: plays Command Panel from adb. DUMP keeps it to the shell. -->
         <receiver
             android:name=".plugin.PluginDebugReceiver"

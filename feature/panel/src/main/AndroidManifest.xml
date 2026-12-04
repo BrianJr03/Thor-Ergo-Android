@@ -31,6 +31,8 @@
             <intent-filter>
                 <action android:name="jr.brian.commandpanel.plugin.action.PANEL_PLUGIN" />
             </intent-filter>
+            <!-- Stays at 1 until a Command Panel release speaks contract v2: older ones hide plugins with a higher
+                 version. That release bumps it to 2 and adds AUTO_SHOW, as the debug manifest does (#148). -->
             <meta-data
                 android:name="jr.brian.commandpanel.plugin.VERSION"
                 android:value="1" />

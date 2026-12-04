@@ -103,6 +103,7 @@ fun SetupScreen(state: SetupUiState, onIntent: (SetupIntent) -> Unit) {
             state.needsBackend -> Notice(stringResource(R.string.setup_need_backend), warning = true)
             state.limited -> Notice(stringResource(R.string.setup_limited), warning = false)
         }
+        if (!state.accessibilityEnabled) Notice(stringResource(R.string.setup_auto_open_needs_accessibility), warning = false)
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             ErgoButton(

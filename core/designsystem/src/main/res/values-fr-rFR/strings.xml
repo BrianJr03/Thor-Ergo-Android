@@ -128,6 +128,7 @@
     <string name="stop_panel">Arrêter le panneau du clavier</string>
     <string name="setup_need_backend">Activez Shizuku ou le service d\'accessibilité pour envoyer des saisies.</string>
     <string name="setup_limited">Mode limité : sans Shizuku, touches et texte ne vont que dans les champs actifs.</string>
+    <string name="setup_auto_open_needs_accessibility">L\'ouverture automatique depuis Command Panel nécessite le service d\'accessibilité : sans lui, ThorKBM ne détecte pas les champs de texte actifs.</string>
     <string name="setup_no_second_display">Aucun écran inférieur détecté. ThorKBM nécessite un second écran.</string>
     <string name="setting_auto_check_updates">Rechercher les mises à jour au démarrage</string>
     <string name="about_version">Version %1$s</string>

@@ -39,6 +39,14 @@ class AccessibilityBridge @Inject constructor() {
     /** The key captured after [startLearning]. */
     val learnedKeys: SharedFlow<Int> = _learnedKeys.asSharedFlow()
 
+    private val _editorFocus = MutableStateFlow<EditorFocus?>(null)
+
+    /**
+     * The text field that has input focus right now, or null. Only while the accessibility service is on; it stays
+     * null without it.
+     */
+    val editorFocus: StateFlow<EditorFocus?> = _editorFocus.asStateFlow()
+
     @Volatile
     var boundKeyCode: Int? = null
 
@@ -59,7 +67,17 @@ class AccessibilityBridge @Inject constructor() {
     }
 
     internal fun detach(actions: AccessibilityActions) {
-        _actions.compareAndSet(actions, null)
+        if (_actions.compareAndSet(actions, null)) _editorFocus.value = null
+    }
+
+    /** A text field got input focus (or restarted input). */
+    fun onEditorStarted(focus: EditorFocus) {
+        _editorFocus.value = focus
+    }
+
+    /** Input focus left the text field, or moved to something that isn't one. */
+    fun onEditorFinished() {
+        _editorFocus.value = null
     }
 
     /** Called for every hardware key-down; returns true to consume it. */

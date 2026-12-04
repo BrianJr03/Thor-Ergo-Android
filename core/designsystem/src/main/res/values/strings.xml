@@ -128,6 +128,7 @@
     <string name="stop_panel">Stop keyboard panel</string>
     <string name="setup_need_backend">Enable Shizuku or the accessibility service to send input.</string>
     <string name="setup_limited">Limited mode: without Shizuku, keys and text only reach focused text fields.</string>
+    <string name="setup_auto_open_needs_accessibility">Auto-open from Command Panel needs the accessibility service: without it, ThorKBM can\'t tell when a text field is focused.</string>
     <string name="setup_no_second_display">No lower screen detected. ThorKBM needs a second display.</string>
     <string name="app_name" translatable="false">ThorKBM</string>
     <string name="step_shizuku_title" translatable="false">Shizuku</string>
