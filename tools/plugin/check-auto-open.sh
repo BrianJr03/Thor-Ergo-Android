@@ -50,7 +50,9 @@ panel_display() {
 
 # Package of the focused window on display 0, so a key never lands in the wrong app.
 focused_package() {
-    "${ADB[@]}" shell dumpsys window | grep -m1 'mCurrentFocus=' | sed -E 's/.* ([a-zA-Z0-9_.]+)\/.*/\1/'
+    "${ADB[@]}" shell dumpsys window displays | awk '
+        /^  Display: mDisplayId=/ { on0 = ($2 == "mDisplayId=0") }
+        on0 && /mCurrentFocus=/ { if (match($0, / [a-zA-Z0-9_.]+\//)) print substr($0, RSTART + 1, RLENGTH - 2); exit }'
 }
 
 open_field() {
