@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="accessibility_description">Lässt die ThorKBM-Tastatur Text in Apps auf dem oberen Bildschirm eingeben, wenn Shizuku nicht verfügbar ist, und lässt eine Hardwaretaste deiner Wahl den unteren Bildschirm aus- und einschalten. Außerdem bemerkt der Dienst, wenn ein Textfeld ausgewählt wird, damit Command Panel ThorKBM öffnen kann. ThorKBM liest keine Bildschirminhalte und liest oder speichert nie, was du tippst.</string>
-</resources>

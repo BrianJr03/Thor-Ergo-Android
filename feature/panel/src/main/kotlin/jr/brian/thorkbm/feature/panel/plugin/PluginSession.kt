@@ -32,14 +32,6 @@ interface PluginHost {
     fun remove()
 }
 
-/** Hears when a session starts and when it leaves ACTIVE; [PluginAutoShow] uses it. */
-interface SessionObserver {
-    /** [requested] is MSG_SHOW's EXTRA_REQUESTED, or null when it wasn't sent. */
-    fun sessionStarted(version: Int, requested: Boolean?)
-
-    fun sessionEnded()
-}
-
 /** One MSG_SHOW still waiting for its MSG_SHOWN. */
 data class ShowRequest(val displayId: Int, val serial: Int)
 
@@ -65,10 +57,6 @@ class PluginSession @Inject constructor(
 
     private var phase = Phase.IDLE
     private var reply: Messenger? = null
-    private var version = 0
-
-    /** Set once by [PluginAutoShow]; main thread only. */
-    var observer: SessionObserver? = null
     private var serial = 0
     private val handler = Handler(Looper.getMainLooper())
     private val removeLate = Runnable { if (phase == Phase.CLOSING) end(removeUi = true) }
@@ -84,7 +72,7 @@ class PluginSession @Inject constructor(
     /** The MSG_SHOW the panel still has to answer once it is drawn on [ShowRequest.displayId]. */
     val pendingShow: StateFlow<ShowRequest?> = _pendingShow.asStateFlow()
 
-    fun show(displayId: Int, version: Int, replyTo: Messenger?, requested: Boolean? = null) {
+    fun show(displayId: Int, version: Int, replyTo: Messenger?) {
         if (replyTo == null) {
             Log.w(TAG, "MSG_SHOW without replyTo, ignored")
             return
@@ -97,7 +85,6 @@ class PluginSession @Inject constructor(
         unlinkReply()
         phase = Phase.ACTIVE
         reply = replyTo
-        this.version = version
         try {
             replyTo.binder.linkToDeath(commandPanelDeath, 0)
         } catch (_: RemoteException) {
@@ -107,7 +94,6 @@ class PluginSession @Inject constructor(
         }
         _active.value = true
         power.setOwnedElsewhere(true)
-        observer?.sessionStarted(version, requested)
         _pendingShow.value = ShowRequest(displayId, ++serial)
         try {
             host.showForPlugin()
@@ -129,11 +115,6 @@ class PluginSession @Inject constructor(
     fun fail() = close(PanelPluginContract.CLOSED_ERROR)
 
     override fun closeByUser() = close(PanelPluginContract.CLOSED_BY_USER)
-
-    /** The text field that opened this session lost focus (auto-open). Version 2 sessions only. */
-    fun closeInputDone() {
-        if (version >= 2) close(PanelPluginContract.CLOSED_INPUT_DONE)
-    }
 
     /** The panel was opened another way (the app, the notification, setup): carry on as a normal app. */
     fun openedElsewhere() {
@@ -167,21 +148,18 @@ class PluginSession @Inject constructor(
         send(reply, PanelPluginContract.MSG_CLOSED, reason)
         phase = Phase.CLOSING
         _pendingShow.value = null
-        observer?.sessionEnded()
         // Command Panel answers with MSG_HIDE once its panel is back; don't wait forever if it doesn't.
         handler.postDelayed(removeLate, CLOSE_FALLBACK_MS)
     }
 
     private fun end(removeUi: Boolean) {
         handler.removeCallbacks(removeLate)
-        val wasActive = phase == Phase.ACTIVE
         phase = Phase.IDLE
         unlinkReply()
         reply = null
         _pendingShow.value = null
         _active.value = false
         power.setOwnedElsewhere(false)
-        if (wasActive) observer?.sessionEnded()
         if (removeUi) host.remove()
     }
 

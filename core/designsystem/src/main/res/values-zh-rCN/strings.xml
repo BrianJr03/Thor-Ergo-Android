@@ -128,7 +128,6 @@
     <string name="stop_panel">停止键盘面板</string>
     <string name="setup_need_backend">请启用 Shizuku 或无障碍服务以发送输入。</string>
     <string name="setup_limited">受限模式：未连接 Shizuku 时，按键和文字只能进入焦点输入框。</string>
-    <string name="setup_auto_open_needs_accessibility">从 Command Panel 自动打开需要无障碍服务：没有它，ThorKBM 无法得知输入框何时获得焦点。</string>
     <string name="setup_no_second_display">未检测到下屏幕。ThorKBM 需要第二块屏幕。</string>
     <string name="setting_auto_check_updates">启动时检查更新</string>
     <string name="about_version">版本 %1$s</string>

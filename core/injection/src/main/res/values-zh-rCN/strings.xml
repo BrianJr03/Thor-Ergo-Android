@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="accessibility_description">在 Shizuku 不可用时，让 ThorKBM 键盘向上屏的应用输入文字，并让你选择的实体按键关闭和打开下屏。它还会留意文本框何时被选中，以便 Command Panel 打开 ThorKBM。ThorKBM 不读取屏幕内容，也从不读取或保存你输入的内容。</string>
-</resources>

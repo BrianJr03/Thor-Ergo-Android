@@ -1,7 +1,7 @@
 package jr.brian.thorkbm.feature.panel.plugin
 
 /**
- * The Panel plugin contract, version 2: how Command Panel hands the bottom screen to another app and takes it back.
+ * The Panel plugin contract, version 1: how Command Panel hands the bottom screen to another app and takes it back.
  * The full spec is `docs/PANEL_PLUGINS.md` in the Command Panel repo.
  *
  * Constants only, with no Android or Command Panel imports, so a plugin can copy this file as is (keeping or changing
@@ -11,19 +11,13 @@ package jr.brian.thorkbm.feature.panel.plugin
 object PanelPluginContract {
 
     /** The contract version this file describes. */
-    const val VERSION = 2
+    const val VERSION = 1
 
     /** Intent action of the plugin's bound service (its `<intent-filter>`). Namespaced, not an app id. */
     const val ACTION_PANEL_PLUGIN = "jr.brian.commandpanel.plugin.action.PANEL_PLUGIN"
 
     /** `<meta-data>` on the plugin's service: the highest contract version it speaks, as an integer. */
     const val META_VERSION = "jr.brian.commandpanel.plugin.VERSION"
-
-    /**
-     * Since version 2. Boolean `<meta-data>` on the plugin's service: the plugin can tell when a text field gets focus
-     * and send [MSG_REQUEST_SHOW], so Command Panel may keep a standby bind and send [MSG_WATCH].
-     */
-    const val META_AUTO_SHOW = "jr.brian.commandpanel.plugin.AUTO_SHOW"
 
     // ---- Command Panel to plugin (Message.what) ----
 
@@ -33,20 +27,8 @@ object PanelPluginContract {
      */
     const val MSG_SHOW = 1
 
-    /**
-     * Since version 2. Boolean in [MSG_SHOW]'s data Bundle: true only when this session answers the plugin's own
-     * [MSG_REQUEST_SHOW]. Absent or false for a session the user opened (Command Panel's tile).
-     */
-    const val EXTRA_REQUESTED = "jr.brian.commandpanel.plugin.extra.REQUESTED"
-
     /** Command Panel's panel is already back on screen: remove the plugin's UI from the bottom screen now. No reply. */
     const val MSG_HIDE = 2
-
-    /**
-     * Since version 2. Sent on the standby bind Command Panel keeps while its auto-open setting is on. `arg1` is 1 to
-     * start watching for text fields, 0 to stop. `replyTo` is the Messenger for [MSG_REQUEST_SHOW].
-     */
-    const val MSG_WATCH = 3
 
     // ---- plugin to Command Panel (Message.what) ----
 
@@ -55,12 +37,6 @@ object PanelPluginContract {
 
     /** The plugin ended the session itself. `arg1` is one of the `CLOSED_*` reasons. Command Panel restores its panel. */
     const val MSG_CLOSED = 102
-
-    /**
-     * Since version 2. A text field got focus while watching ([MSG_WATCH]). Command Panel may start a normal session
-     * ([MSG_SHOW]) or ignore it. No arguments.
-     */
-    const val MSG_REQUEST_SHOW = 103
 
     // ---- MSG_CLOSED reasons (arg1) ----
 
@@ -72,9 +48,6 @@ object PanelPluginContract {
 
     /** The plugin can't show: it doesn't speak the session's version, or its UI failed to start. */
     const val CLOSED_ERROR = 2
-
-    /** Since version 2. The text field that opened the session lost focus: typing is done. */
-    const val CLOSED_INPUT_DONE = 3
 
     // ---- timings ----
 
