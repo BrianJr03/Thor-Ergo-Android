@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">Permite que el teclado ThorKBM escriba texto en las apps de la pantalla superior cuando Shizuku no está disponible, y que una tecla física que elijas apague y encienda la pantalla inferior. También detecta cuándo se selecciona un campo de texto, para que Command Panel pueda abrir ThorKBM. ThorKBM no lee el contenido de la pantalla y nunca lee ni guarda lo que escribes.</string>
+</resources>

@@ -98,7 +98,7 @@ class PluginAutoShow @Inject constructor(
         if (was) Log.i(PluginSession.TAG, "Stopped watching for text fields")
     }
 
-    override fun sessionStarted(version: Int) = core.sessionStarted(version)
+    override fun sessionStarted(version: Int, requested: Boolean?) = core.sessionStarted(version, requested)
 
     override fun sessionEnded() = core.sessionEnded()
 

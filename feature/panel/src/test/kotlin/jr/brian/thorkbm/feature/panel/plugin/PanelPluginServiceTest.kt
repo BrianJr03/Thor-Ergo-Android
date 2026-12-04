@@ -2,6 +2,7 @@ package jr.brian.thorkbm.feature.panel.plugin
 
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
@@ -58,10 +59,18 @@ class PanelPluginServiceTest {
     private val received = mutableListOf<Pair<Int, Int>>()
     private val commandPanel = Messenger(Handler(Looper.getMainLooper()) { received += it.what to it.arg1; true })
 
-    private fun send(what: Int, uid: Int = COMMAND_PANEL_UID, display: Int = LOWER, version: Int = 1, handler: PluginMessages = messages) {
+    private fun send(
+        what: Int,
+        uid: Int = COMMAND_PANEL_UID,
+        display: Int = LOWER,
+        version: Int = 1,
+        handler: PluginMessages = messages,
+        requested: Boolean? = null,
+    ) {
         val msg = Message.obtain(null, what, display, version).apply {
             replyTo = commandPanel
             sendingUid = uid
+            if (requested != null) data = Bundle().apply { putBoolean(PanelPluginContract.EXTRA_REQUESTED, requested) }
         }
         handler.handleMessage(msg)
         shadowOf(Looper.getMainLooper()).idle()
@@ -257,6 +266,30 @@ class PanelPluginServiceTest {
         assertThat(received).containsExactly(MSG_CLOSED to CLOSED_INPUT_DONE)
         send(MSG_HIDE)
         assertThat(host.removes).isEqualTo(1)
+    }
+
+    @Test
+    fun `a MSG_SHOW marked as requested closes as done, however late it came`() {
+        send(MSG_WATCH, display = 1)
+        focusField()
+        idleFor(AutoShow.MATCH_MS * 2)
+        send(MSG_SHOW, version = 2, requested = true)
+        drawn()
+        received.clear()
+        leaveField()
+        assertThat(received).containsExactly(MSG_CLOSED to CLOSED_INPUT_DONE)
+    }
+
+    @Test
+    fun `a MSG_SHOW marked as not requested is the tile's and stays open`() {
+        send(MSG_WATCH, display = 1)
+        focusField()
+        send(MSG_SHOW, version = 2, requested = false)
+        drawn()
+        received.clear()
+        leaveField()
+        assertThat(received).isEmpty()
+        assertThat(session.active.value).isTrue()
     }
 
     @Test

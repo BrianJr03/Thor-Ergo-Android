@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_description">Lets the ThorKBM keyboard type text into apps on the upper screen when Shizuku is unavailable, and lets a hardware key you choose turn the lower screen off and on. ThorKBM does not read screen content and stores nothing you type.</string>
+    <string name="accessibility_description">Lets the ThorKBM keyboard type text into apps on the upper screen when Shizuku is unavailable, and lets a hardware key you choose turn the lower screen off and on. It also notices when a text field is selected, so Command Panel can open ThorKBM. ThorKBM does not read screen content, and never reads or stores what you type.</string>
 </resources>

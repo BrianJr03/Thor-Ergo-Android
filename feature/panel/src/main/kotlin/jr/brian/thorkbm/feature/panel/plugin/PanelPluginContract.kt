@@ -33,6 +33,12 @@ object PanelPluginContract {
      */
     const val MSG_SHOW = 1
 
+    /**
+     * Since version 2. Boolean in [MSG_SHOW]'s data Bundle: true only when this session answers the plugin's own
+     * [MSG_REQUEST_SHOW]. Absent or false for a session the user opened (Command Panel's tile).
+     */
+    const val EXTRA_REQUESTED = "jr.brian.commandpanel.plugin.extra.REQUESTED"
+
     /** Command Panel's panel is already back on screen: remove the plugin's UI from the bottom screen now. No reply. */
     const val MSG_HIDE = 2
 

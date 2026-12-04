@@ -158,6 +158,43 @@ class AutoShowTest {
     }
 
     @Test
+    fun `a session marked as requested is auto-opened even when it comes late`() {
+        autoShow.setWatching(true)
+        focus()
+        scheduler.advance(MATCH_MS * 2)
+        autoShow.sessionStarted(2, requested = true)
+        effects.clear()
+        leave()
+        assertThat(effects).containsExactly(CLOSE)
+    }
+
+    @Test
+    fun `a session marked as not requested is the tile's, even right after a request`() {
+        autoShow.setWatching(true)
+        focus()
+        autoShow.sessionStarted(2, requested = false)
+        effects.clear()
+        leave()
+        assertThat(effects).isEmpty()
+    }
+
+    @Test
+    fun `a requested mark needs version 2 and a focused field`() {
+        autoShow.setWatching(true)
+        focus()
+        autoShow.sessionStarted(1, requested = true)
+        effects.clear()
+        leave()
+        assertThat(effects).isEmpty()
+
+        autoShow.sessionEnded()
+        autoShow.sessionStarted(2, requested = true) // no field focused
+        focus(FIELD_B)
+        leave()
+        assertThat(effects).isEmpty()
+    }
+
+    @Test
     fun `a version 1 session never closes itself`() {
         autoSession(version = 1)
         leave()

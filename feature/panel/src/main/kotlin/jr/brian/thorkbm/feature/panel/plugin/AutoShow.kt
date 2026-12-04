@@ -17,8 +17,9 @@ fun interface Cancellable {
  *
  * - While watching ([setWatching]) and no session is up, each new editor focus sends one request, after
  *   [DEBOUNCE_MS] so a field that only flashes past is skipped.
- * - A session counts as auto-opened when it starts within [MATCH_MS] of a request, at version 2 or later, with the
- *   field still focused. Only those close themselves: when input finishes and no editor follows within [HOP_MS]
+ * - A session counts as auto-opened when Command Panel marks it as the answer to a request (EXTRA_REQUESTED), at
+ *   version 2 or later, with the field still focused. Without the mark, a start within [MATCH_MS] of a request
+ *   counts instead. Only those close themselves: when input finishes and no editor follows within [HOP_MS]
  *   (focus hopping between fields keeps it open). Sessions opened from Command Panel's tile never auto-close.
  * - An editor focus gets one chance. If it already had a session (asked for or not), it isn't asked again when that
  *   session ends, so hiding the panel with the field still focused keeps it hidden. Moving to another field, or
@@ -90,9 +91,12 @@ class AutoShow(
         }
     }
 
-    /** A session started (MSG_SHOW) with contract [version]. */
-    fun sessionStarted(version: Int) {
-        val asked = requestedAt?.let { now() - it <= MATCH_MS } == true
+    /**
+     * A session started (MSG_SHOW) with contract [version]. [requested] is MSG_SHOW's EXTRA_REQUESTED, or null when
+     * Command Panel didn't send it.
+     */
+    fun sessionStarted(version: Int, requested: Boolean? = null) {
+        val asked = requested ?: (requestedAt?.let { now() - it <= MATCH_MS } == true)
         requestedAt = null
         cancelRequest()
         session = when {
@@ -139,7 +143,7 @@ class AutoShow(
         const val DEBOUNCE_MS = 150L
         const val HOP_MS = 500L
 
-        /** How long after a request a MSG_SHOW still counts as its answer. */
+        /** Without EXTRA_REQUESTED: how long after a request a MSG_SHOW still counts as its answer. */
         const val MATCH_MS = PanelPluginContract.SHOWN_TIMEOUT_MS
     }
 }

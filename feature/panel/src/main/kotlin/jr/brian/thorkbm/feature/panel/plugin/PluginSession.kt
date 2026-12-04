@@ -34,7 +34,8 @@ interface PluginHost {
 
 /** Hears when a session starts and when it leaves ACTIVE; [PluginAutoShow] uses it. */
 interface SessionObserver {
-    fun sessionStarted(version: Int)
+    /** [requested] is MSG_SHOW's EXTRA_REQUESTED, or null when it wasn't sent. */
+    fun sessionStarted(version: Int, requested: Boolean?)
 
     fun sessionEnded()
 }
@@ -83,7 +84,7 @@ class PluginSession @Inject constructor(
     /** The MSG_SHOW the panel still has to answer once it is drawn on [ShowRequest.displayId]. */
     val pendingShow: StateFlow<ShowRequest?> = _pendingShow.asStateFlow()
 
-    fun show(displayId: Int, version: Int, replyTo: Messenger?) {
+    fun show(displayId: Int, version: Int, replyTo: Messenger?, requested: Boolean? = null) {
         if (replyTo == null) {
             Log.w(TAG, "MSG_SHOW without replyTo, ignored")
             return
@@ -106,7 +107,7 @@ class PluginSession @Inject constructor(
         }
         _active.value = true
         power.setOwnedElsewhere(true)
-        observer?.sessionStarted(version)
+        observer?.sessionStarted(version, requested)
         _pendingShow.value = ShowRequest(displayId, ++serial)
         try {
             host.showForPlugin()

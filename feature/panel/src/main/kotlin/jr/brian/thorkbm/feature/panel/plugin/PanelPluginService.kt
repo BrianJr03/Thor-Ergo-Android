@@ -52,11 +52,22 @@ internal class PluginMessages(
             return true
         }
         when (msg.what) {
-            PanelPluginContract.MSG_SHOW -> session.show(msg.arg1, msg.arg2, msg.replyTo)
+            PanelPluginContract.MSG_SHOW -> session.show(msg.arg1, msg.arg2, msg.replyTo, msg.requested())
             PanelPluginContract.MSG_HIDE -> session.hide()
             PanelPluginContract.MSG_WATCH -> watcher?.watch(msg.arg1 == 1, msg.replyTo) ?: return false
             else -> return false
         }
         return true
+    }
+
+    /** EXTRA_REQUESTED from MSG_SHOW's Bundle, or null when Command Panel didn't send one. */
+    private fun Message.requested(): Boolean? {
+        val data = peekData() ?: return null
+        return try {
+            if (data.containsKey(PanelPluginContract.EXTRA_REQUESTED)) data.getBoolean(PanelPluginContract.EXTRA_REQUESTED) else null
+        } catch (_: RuntimeException) {
+            // A Bundle that doesn't unparcel: treat it as unmarked.
+            null
+        }
     }
 }

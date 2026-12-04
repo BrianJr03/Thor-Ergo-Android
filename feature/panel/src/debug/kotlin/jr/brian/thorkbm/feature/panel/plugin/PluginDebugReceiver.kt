@@ -27,7 +27,8 @@ import dagger.hilt.components.SingletonComponent
  * ```
  *
  * PLUGIN_WATCH plays MSG_WATCH (auto-open, tools/plugin/check-auto-open.sh). With a `display`, the fake Command
- * Panel answers each MSG_REQUEST_SHOW with a version 2 MSG_SHOW on that display, as Command Panel does.
+ * Panel answers each MSG_REQUEST_SHOW with a version 2 MSG_SHOW on that display, marked EXTRA_REQUESTED, as Command
+ * Panel does.
  */
 class PluginDebugReceiver : BroadcastReceiver() {
     @EntryPoint
@@ -44,7 +45,7 @@ class PluginDebugReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_WATCH -> {
                 answerOn = intent.getIntExtra(EXTRA_DISPLAY, -1)
-                answer = { if (answerOn >= 0) session.show(answerOn, 2, fakeCommandPanel) }
+                answer = { if (answerOn >= 0) session.show(answerOn, 2, fakeCommandPanel, requested = true) }
                 entry.autoShow().watch(intent.getBooleanExtra(EXTRA_ON, true), fakeCommandPanel)
             }
             ACTION_SHOW -> session.show(intent.getIntExtra(EXTRA_DISPLAY, -1), intent.getIntExtra(EXTRA_VERSION, PanelPluginContract.VERSION), fakeCommandPanel)
