@@ -1,5 +1,6 @@
 package jr.brian.thorkbm.feature.panel.plugin
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Handler
@@ -92,7 +93,7 @@ class PanelPluginServiceTest {
 
     @Test
     fun `a stranger's messages are ignored`() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context = ApplicationProvider.getApplicationContext<Context>()
         shadowOf(context.packageManager).setPackagesForUid(STRANGER_UID, "com.example.stranger")
         val strict = PluginMessages(CommandPanelCaller(context.packageManager, anySigner = false), session)
         send(MSG_SHOW, uid = STRANGER_UID, handler = strict)
@@ -103,7 +104,7 @@ class PanelPluginServiceTest {
 
     @Test
     fun `Command Panel's package with another signing key is ignored, unless signers are relaxed`() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val context = ApplicationProvider.getApplicationContext<Context>()
         val pm = shadowOf(context.packageManager)
         pm.installPackage(
             PackageInfo().apply {
