@@ -4,6 +4,7 @@ import jr.brian.thorkbm.core.data.SettingsRepository
 import jr.brian.thorkbm.core.injection.InputInjector
 import jr.brian.thorkbm.core.injection.PanelPowerController
 import jr.brian.thorkbm.core.injection.accessibility.AccessibilityBridge
+import jr.brian.thorkbm.core.model.HardwareKeyAction
 import jr.brian.thorkbm.core.model.Settings
 import jr.brian.thorkbm.core.update.AppUpdater
 import dagger.assisted.Assisted
@@ -36,7 +37,7 @@ class SettingsStateHolder @AssistedInject constructor(
         val tab: SettingsTab = SettingsTab.LANGUAGES,
         val picker: LanguagePicker? = null,
         val note: SettingsNote? = null,
-        val learningKey: Boolean = false,
+        val learningKey: HardwareKeyAction? = null,
     )
 
     private val local = MutableStateFlow(Local())
@@ -73,8 +74,8 @@ class SettingsStateHolder @AssistedInject constructor(
                     }
                 }
             }
-            SettingsIntent.LearnKey -> learnKey()
-            SettingsIntent.ClearKey -> save { it.copy(screenToggleKeyCode = null) }
+            is SettingsIntent.LearnKey -> learnKey(intent.action)
+            is SettingsIntent.ClearKey -> save { it.withKey(intent.action, null) }
             SettingsIntent.TurnScreenOff -> scope.launch { power.turnOff() }
             SettingsIntent.OpenSetup -> actions.openSetup()
             SettingsIntent.StopPanel -> actions.stopPanel()
@@ -82,17 +83,22 @@ class SettingsStateHolder @AssistedInject constructor(
         }
     }
 
-    private fun learnKey() {
-        if (local.value.learningKey) return
-        local.update { it.copy(learningKey = true) }
+    /** A key already bound to another action is refused with a note rather than moved silently. */
+    private fun learnKey(action: HardwareKeyAction) {
+        if (local.value.learningKey != null) return
+        local.update { it.copy(learningKey = action, note = null) }
         bridge.startLearning()
         scope.launch {
             try {
                 val code = bridge.learnedKeys.first()
-                save { it.copy(screenToggleKeyCode = code, screenToggleEnabled = true) }
+                if (state.value.settings.keyConflict(action, code) != null) {
+                    local.update { it.copy(note = SettingsNote.KEY_IN_USE) }
+                } else {
+                    save { it.withKey(action, code) }
+                }
             } finally {
                 bridge.stopLearning()
-                local.update { it.copy(learningKey = false) }
+                local.update { it.copy(learningKey = null) }
             }
         }
     }

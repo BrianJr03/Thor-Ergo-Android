@@ -1,10 +1,12 @@
 package jr.brian.thorkbm.feature.panel
 
+import androidx.lifecycle.ViewModelStore
 import com.google.common.truth.Truth.assertThat
 import jr.brian.thorkbm.core.injection.PanelPower
 import jr.brian.thorkbm.core.injection.accessibility.AccessibilityBridge
 import jr.brian.thorkbm.core.keyboard.layout.LayoutEngine
 import jr.brian.thorkbm.core.keyboard.output.OutputRouter
+import jr.brian.thorkbm.core.model.HardwareKeyAction
 import jr.brian.thorkbm.core.model.Language
 import jr.brian.thorkbm.core.model.PanelView
 import jr.brian.thorkbm.core.model.Settings
@@ -202,10 +204,93 @@ class PanelViewModelTest {
     fun `the bound hardware key toggles the lower screen when enabled`() = runTest(main.dispatcher) {
         repository.update { it.copy(screenToggleEnabled = true, screenToggleKeyCode = 131) }
         viewModel()
-        assertThat(bridge.boundKeyCode).isEqualTo(131)
+        assertThat(bridge.bindings).containsExactly(131, HardwareKeyAction.SCREEN_TOGGLE)
         bridge.onHardwareKey(131)
         runCurrent()
         assertThat(power.power.value).isEqualTo(PanelPower.OFF)
+    }
+
+    @Test
+    fun `click keys press and release their button at the pointer`() = runTest(main.dispatcher) {
+        repository.update { it.copy(leftClickKeyCode = 102, rightClickKeyCode = 103) }
+        viewModel()
+        assertThat(bridge.onHardwareKey(102, down = true)).isTrue()
+        assertThat(bridge.onHardwareKey(102, down = true, repeat = true)).isTrue()
+        assertThat(bridge.onHardwareKey(102, down = false)).isTrue()
+        bridge.onHardwareKey(103, down = true)
+        bridge.onHardwareKey(103, down = false)
+        runCurrent()
+        assertThat(injector.calls).containsExactly("left:down", "left:up", "right:down", "right:up").inOrder()
+    }
+
+    @Test
+    fun `holding a click key while moving on the pad drags`() = runTest(main.dispatcher) {
+        repository.update { it.copy(leftClickKeyCode = 102, glide = false) }
+        val vm = viewModel()
+        bridge.onHardwareKey(102, down = true)
+        runCurrent()
+        vm.onIntent(PanelIntent.Touch(PanelTouch.Down(1, pad.x + 50, pad.y + 50, 0)))
+        vm.onIntent(PanelIntent.Touch(PanelTouch.Move(1, pad.x + 150, pad.y + 50, 40)))
+        vm.onIntent(PanelIntent.Touch(PanelTouch.Up(1, 80)))
+        bridge.onHardwareKey(102, down = false)
+        advanceTimeBy(50)
+        assertThat(injector.calls.first()).isEqualTo("left:down")
+        assertThat(injector.calls.last()).isEqualTo("left:up")
+        assertThat(injector.calls.count { it.startsWith("left:") }).isEqualTo(2)
+        assertThat(injector.calls.any { it.startsWith("move:") }).isTrue()
+    }
+
+    @Test
+    fun `a held click key is released when the lower screen turns off`() = runTest(main.dispatcher) {
+        repository.update { it.copy(leftClickKeyCode = 102) }
+        val vm = viewModel()
+        bridge.onHardwareKey(102, down = true)
+        runCurrent()
+        vm.onIntent(PanelIntent.TurnScreenOff)
+        runCurrent()
+        assertThat(injector.calls).containsAtLeast("left:down", "left:up").inOrder()
+        injector.calls.clear()
+        assertThat(bridge.onHardwareKey(102, down = false)).isTrue()
+        assertThat(bridge.onHardwareKey(102, down = true)).isFalse()
+        runCurrent()
+        assertThat(injector.calls.filter { it.startsWith("left:") }).isEmpty()
+    }
+
+    @Test
+    fun `click keys reach apps while the pointer is hidden`() = runTest(main.dispatcher) {
+        repository.update { it.copy(leftClickKeyCode = 102) }
+        val vm = viewModel()
+        vm.onIntent(PanelIntent.SelectView(PanelView.KEYBOARD))
+        runCurrent()
+        assertThat(bridge.onHardwareKey(102, down = true)).isFalse()
+        assertThat(bridge.onHardwareKey(102, down = false)).isFalse()
+        runCurrent()
+        assertThat(injector.calls.filter { it.startsWith("left:") }).isEmpty()
+    }
+
+    @Test
+    fun `click keys and the header button share one press`() = runTest(main.dispatcher) {
+        repository.update { it.copy(leftClickKeyCode = 102) }
+        val vm = viewModel()
+        val left = vm.state.value.keyboard.activeKeys.first { it.id == "mouse:left" }
+        vm.onIntent(PanelIntent.Touch(PanelTouch.Down(1, left.rect.centerX, left.rect.centerY, 0)))
+        bridge.onHardwareKey(102, down = true)
+        bridge.onHardwareKey(102, down = false)
+        runCurrent()
+        assertThat(injector.calls).containsExactly("left:down")
+        vm.onIntent(PanelIntent.Touch(PanelTouch.Up(1, 100)))
+        runCurrent()
+        assertThat(injector.calls).containsExactly("left:down", "left:up").inOrder()
+    }
+
+    @Test
+    fun `the panel unbinds its keys when it goes away`() = runTest(main.dispatcher) {
+        repository.update { it.copy(leftClickKeyCode = 102) }
+        val vm = viewModel()
+        assertThat(bridge.clicksActive).isTrue()
+        ViewModelStore().apply { put("panel", vm) }.clear()
+        assertThat(bridge.bindings).isEmpty()
+        assertThat(bridge.clicksActive).isFalse()
     }
 
     @Test

@@ -36,7 +36,8 @@ comportamento.
   - toque para clicar;
   - clique direito com dois dedos;
   - scroll;
-  - inércia.
+  - inércia;
+  - clique esquerdo e direito com botões físicos associados (Definições → Rato); mantém premido para arrastar.
 - **Apagar o ecrã inferior.** Substitui o botão AYN da versão para ArmadaOS. Desliga só o
   painel inferior; o jogo continua. Pode ser acionado pelo menu ou por uma tecla
   física associada.
@@ -49,7 +50,7 @@ mantém o foco. Há duas formas de enviar a entrada:
 - **Shizuku** (recomendado): envia teclas, rato e toques reais a qualquer
   aplicação e pode desligar o painel inferior.
 - **Serviço de acessibilidade**: escreve texto acentuado e chinês no campo
-  ativo e trata a tecla física. Sem Shizuku, funciona em modo limitado.
+  ativo e trata as teclas físicas. Sem Shizuku, funciona em modo limitado.
 
 ## Instalação
 

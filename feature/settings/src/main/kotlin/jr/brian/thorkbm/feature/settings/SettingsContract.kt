@@ -1,5 +1,6 @@
 package jr.brian.thorkbm.feature.settings
 
+import jr.brian.thorkbm.core.model.HardwareKeyAction
 import jr.brian.thorkbm.core.model.Language
 import jr.brian.thorkbm.core.model.NumericSetting
 import jr.brian.thorkbm.core.model.Settings
@@ -11,14 +12,15 @@ enum class SettingsTab { LANGUAGES, KEYBOARD, MOUSE, SCREEN, SETUP, ABOUT }
 
 enum class LanguagePicker { KEYBOARD, INTERFACE }
 
-enum class SettingsNote { SAVED, SAVE_FAILED }
+enum class SettingsNote { SAVED, SAVE_FAILED, KEY_IN_USE }
 
 data class SettingsUiState(
     val settings: Settings = Settings(),
     val tab: SettingsTab = SettingsTab.LANGUAGES,
     val picker: LanguagePicker? = null,
     val note: SettingsNote? = null,
-    val learningKey: Boolean = false,
+    /** The action whose key is being learned, or `null`. */
+    val learningKey: HardwareKeyAction? = null,
     /** A hardware key can be bound only through the accessibility service. */
     val canBindKey: Boolean = false,
     /** Real panel power-off needs Shizuku; without it the panel blacks out. */
@@ -45,9 +47,10 @@ sealed interface SettingsIntent {
 
     data object DismissPicker : SettingsIntent
 
-    data object LearnKey : SettingsIntent
+    /** Binds the next hardware key pressed to [action]. */
+    data class LearnKey(val action: HardwareKeyAction) : SettingsIntent
 
-    data object ClearKey : SettingsIntent
+    data class ClearKey(val action: HardwareKeyAction) : SettingsIntent
 
     data object TurnScreenOff : SettingsIntent
 

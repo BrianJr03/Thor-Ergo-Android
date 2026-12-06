@@ -119,7 +119,7 @@
     <string name="shizuku_not_running">Inicia Shizuku primero</string>
     <string name="shizuku_connecting">Conectando…</string>
     <string name="step_accessibility_title">Servicio de accesibilidad</string>
-    <string name="step_accessibility_body">Escribe texto acentuado y chino en el campo activo y gestiona la tecla de pantalla. Sin Shizuku funciona en modo limitado.</string>
+    <string name="step_accessibility_body">Escribe texto acentuado y chino en el campo activo y gestiona las teclas físicas asignadas. Sin Shizuku funciona en modo limitado.</string>
     <string name="step_notifications_title">Notificaciones</string>
     <string name="step_notifications_body">Muestra que el panel está activo y permite detenerlo.</string>
     <string name="action_grant">Permitir</string>
@@ -155,4 +155,9 @@
     <string name="update_install">Instalar</string>
     <string name="update_failed_title">La actualización falló</string>
     <string name="update_failed_body">No se pudo descargar ni abrir la actualización.</string>
+    <string name="setting_left_click_key">Tecla de clic izquierdo</string>
+    <string name="setting_right_click_key">Tecla de clic derecho</string>
+    <string name="mouse_hint_click_keys">Mantén pulsada una tecla de clic para arrastrar. Hace clic en el puntero y solo mientras el puntero está visible.</string>
+    <string name="key_hint_system_buttons">Algunos botones del sistema, como Inicio, no se pueden asignar.</string>
+    <string name="key_in_use">Esa tecla ya está asignada a otra función. Quítala allí primero.</string>
 </resources>

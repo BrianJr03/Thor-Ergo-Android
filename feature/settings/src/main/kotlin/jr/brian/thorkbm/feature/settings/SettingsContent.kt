@@ -21,6 +21,7 @@ import jr.brian.thorkbm.core.designsystem.component.KeyTone
 import jr.brian.thorkbm.core.designsystem.component.StepperRow
 import jr.brian.thorkbm.core.designsystem.component.ValueRow
 import jr.brian.thorkbm.core.designsystem.theme.ErgoTheme
+import jr.brian.thorkbm.core.model.HardwareKeyAction
 import jr.brian.thorkbm.core.model.Language
 import jr.brian.thorkbm.core.model.NumericSetting
 import jr.brian.thorkbm.core.model.Settings
@@ -56,15 +57,13 @@ fun SettingsContent(
                 when (state.tab) {
                     SettingsTab.LANGUAGES -> LanguagesTab(state.settings, onIntent)
                     SettingsTab.KEYBOARD -> KeyboardTab(state.settings, onIntent)
-                    SettingsTab.MOUSE -> MouseTab(state.settings, onIntent)
+                    SettingsTab.MOUSE -> MouseTab(state, onIntent)
                     SettingsTab.SCREEN -> ScreenTab(state, onIntent)
                     SettingsTab.SETUP -> SetupTab(onIntent)
                     SettingsTab.ABOUT -> AboutTab(state, onIntent)
                 }
             }
-            state.note?.let {
-                Hint(stringResource(if (it == SettingsNote.SAVED) R.string.saved else R.string.save_failed))
-            }
+            state.note?.takeIf { it != SettingsNote.KEY_IN_USE }?.let { Hint(stringResource(it.message())) }
         }
         footer()
     }
@@ -126,7 +125,8 @@ private fun KeyboardTab(settings: Settings, onIntent: (SettingsIntent) -> Unit) 
 }
 
 @Composable
-private fun MouseTab(settings: Settings, onIntent: (SettingsIntent) -> Unit) {
+private fun MouseTab(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit) {
+    val settings = state.settings
     Stepper(NumericSetting.SENSITIVITY, settings, onIntent)
     Stepper(NumericSetting.SCROLL_SPEED, settings, onIntent)
     Stepper(NumericSetting.SCROLL_SCALE, settings, onIntent)
@@ -135,6 +135,12 @@ private fun MouseTab(settings: Settings, onIntent: (SettingsIntent) -> Unit) {
     Stepper(NumericSetting.FRICTION, settings, onIntent)
     Toggle(ToggleSetting.POINTER_AS_TOUCH, settings, onIntent)
     Toggle(ToggleSetting.AUTO_HIDE_POINTER, settings, onIntent)
+    KeyBindingRow(stringResource(R.string.setting_left_click_key), HardwareKeyAction.LEFT_CLICK, state, onIntent)
+    KeyBindingRow(stringResource(R.string.setting_right_click_key), HardwareKeyAction.RIGHT_CLICK, state, onIntent)
+    KeyInUseNote(state)
+    Hint(stringResource(R.string.mouse_hint_click_keys))
+    Hint(stringResource(R.string.key_hint_system_buttons))
+    if (!state.canBindKey) Hint(stringResource(R.string.screen_hint_accessibility))
 }
 
 @Composable
@@ -152,22 +158,36 @@ private fun ScreenTab(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit
         { onIntent(SettingsIntent.Toggle(ToggleSetting.SCREEN_TOGGLE)) },
         enabled = state.canBindKey,
     )
-    val key = settings.screenToggleKeyCode
-    ValueRow(
-        stringResource(R.string.setting_screen_key),
-        when {
-            state.learningKey -> stringResource(R.string.screen_key_learn)
-            key != null -> keyName(key)
-            else -> stringResource(R.string.screen_key_none)
-        },
-        { onIntent(if (key != null && !state.learningKey) SettingsIntent.ClearKey else SettingsIntent.LearnKey) },
-        enabled = state.canBindKey,
-        tone = if (state.learningKey) KeyTone.ACCENT else KeyTone.NORMAL,
-    )
+    KeyBindingRow(stringResource(R.string.setting_screen_key), HardwareKeyAction.SCREEN_TOGGLE, state, onIntent)
+    KeyInUseNote(state)
     Hint(stringResource(R.string.screen_hint_keeps_running))
     Hint(stringResource(R.string.screen_hint_wake))
     if (!state.canPowerOff) Hint(stringResource(R.string.screen_hint_shizuku))
     if (!state.canBindKey) Hint(stringResource(R.string.screen_hint_accessibility))
+}
+
+/** Shows the key bound to [action]: tap to learn one, tap again to clear it. */
+@Composable
+private fun KeyBindingRow(label: String, action: HardwareKeyAction, state: SettingsUiState, onIntent: (SettingsIntent) -> Unit) {
+    val learning = state.learningKey == action
+    val key = state.settings.keyCode(action)
+    ValueRow(
+        label,
+        when {
+            learning -> stringResource(R.string.screen_key_learn)
+            key != null -> keyName(key)
+            else -> stringResource(R.string.screen_key_none)
+        },
+        { onIntent(if (key != null && !learning) SettingsIntent.ClearKey(action) else SettingsIntent.LearnKey(action)) },
+        enabled = state.canBindKey,
+        tone = if (learning) KeyTone.ACCENT else KeyTone.NORMAL,
+    )
+}
+
+/** Shown under the key rows, where the user just tried to bind, rather than at the bottom of the list. */
+@Composable
+private fun KeyInUseNote(state: SettingsUiState) {
+    if (state.note == SettingsNote.KEY_IN_USE) Hint(stringResource(SettingsNote.KEY_IN_USE.message()))
 }
 
 @Composable

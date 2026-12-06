@@ -64,6 +64,12 @@ internal fun SettingsTab.label(): String = stringResource(
     },
 )
 
+internal fun SettingsNote.message(): Int = when (this) {
+    SettingsNote.SAVED -> R.string.saved
+    SettingsNote.SAVE_FAILED -> R.string.save_failed
+    SettingsNote.KEY_IN_USE -> R.string.key_in_use
+}
+
 @Composable
 internal fun onOff(value: Boolean): String = stringResource(if (value) R.string.setting_on else R.string.setting_off)
 

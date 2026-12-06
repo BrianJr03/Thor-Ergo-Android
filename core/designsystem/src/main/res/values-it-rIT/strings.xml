@@ -119,7 +119,7 @@
     <string name="shizuku_not_running">Avvia prima Shizuku</string>
     <string name="shizuku_connecting">Connessione…</string>
     <string name="step_accessibility_title">Servizio di accessibilità</string>
-    <string name="step_accessibility_body">Scrive testo accentato e cinese nel campo attivo e gestisce il tasto dello schermo. Senza Shizuku funziona in modo limitato.</string>
+    <string name="step_accessibility_body">Scrive testo accentato e cinese nel campo attivo e gestisce i tasti fisici assegnati. Senza Shizuku funziona in modo limitato.</string>
     <string name="step_notifications_title">Notifiche</string>
     <string name="step_notifications_body">Mostra che il pannello è attivo e permette di fermarlo.</string>
     <string name="action_grant">Consenti</string>
@@ -155,4 +155,9 @@
     <string name="update_install">Installa</string>
     <string name="update_failed_title">Aggiornamento non riuscito</string>
     <string name="update_failed_body">Impossibile scaricare o aprire l’aggiornamento.</string>
+    <string name="setting_left_click_key">Tasto clic sinistro</string>
+    <string name="setting_right_click_key">Tasto clic destro</string>
+    <string name="mouse_hint_click_keys">Tieni premuto un tasto di clic per trascinare. Fa clic sul puntatore, solo mentre il puntatore è visibile.</string>
+    <string name="key_hint_system_buttons">Alcuni pulsanti di sistema, come Home, non possono essere assegnati.</string>
+    <string name="key_in_use">Questo tasto è già assegnato a un\'altra funzione. Rimuovilo prima da lì.</string>
 </resources>
