@@ -30,7 +30,7 @@ android {
 
     defaultConfig {
         applicationId = "jr.brian.thorkbm"
-        versionCode = 6
+        versionCode = 7
         versionName = rootProject.file("VERSION").readText().trim()
     }
 
