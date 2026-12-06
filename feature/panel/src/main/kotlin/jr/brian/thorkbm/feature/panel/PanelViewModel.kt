@@ -9,6 +9,7 @@ import jr.brian.thorkbm.core.injection.PanelPower
 import jr.brian.thorkbm.core.injection.PanelPowerController
 import jr.brian.thorkbm.core.injection.PointerModeConfig
 import jr.brian.thorkbm.core.injection.accessibility.AccessibilityBridge
+import jr.brian.thorkbm.core.injection.accessibility.ClickKey
 import jr.brian.thorkbm.core.keyboard.KeyboardCommand
 import jr.brian.thorkbm.core.keyboard.KeyboardEvent
 import jr.brian.thorkbm.core.keyboard.KeyboardReducer
@@ -21,6 +22,7 @@ import jr.brian.thorkbm.core.keyboard.output.ComposerState
 import jr.brian.thorkbm.core.keyboard.output.OutputRouter
 import jr.brian.thorkbm.core.model.Language
 import jr.brian.thorkbm.core.model.MouseButton
+import jr.brian.thorkbm.core.model.PanelView
 import jr.brian.thorkbm.core.model.Settings
 import jr.brian.thorkbm.core.pinyin.PinyinDictionary
 import jr.brian.thorkbm.core.swipe.KeyBox
@@ -47,6 +49,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -121,6 +125,13 @@ class PanelViewModel @Inject constructor(
         }
         viewModelScope.launch {
             bridge.toggleKeys.collect { if (keyboard.settings.screenToggleEnabled) power.toggle(clock.now()) }
+        }
+        viewModelScope.launch { bridge.clickKeys.collect(::clickKey) }
+        viewModelScope.launch {
+            _state.map { it.showsPointer() }.distinctUntilChanged().collect { shown ->
+                bridge.clicksActive = shown
+                if (!shown) releaseClickKeys()
+            }
         }
     }
 
@@ -258,6 +269,25 @@ class PanelViewModel @Inject constructor(
         injector.button(button, down, c.x, c.y)
     }
 
+    /** A bound hardware key holds its button like a header button does, so holding it drags. */
+    private fun clickKey(key: ClickKey) {
+        val id = clickKeyPointer(key.button)
+        if (key.down) {
+            if (!_state.value.showsPointer()) return
+            pointerActivity()
+            trackpad.suppressTapsForCurrentGroup()
+            if (holds.press(id, key.button)) pointer { button(key.button, true) }
+        } else {
+            holds.release(id)?.let { button -> pointer { button(button, false) } }
+        }
+    }
+
+    private fun releaseClickKeys() {
+        for (button in listOf(MouseButton.LEFT, MouseButton.RIGHT)) {
+            holds.release(clickKeyPointer(button))?.let { pointer { button(it, false) } }
+        }
+    }
+
     private fun startGlide(motion: Glide) {
         stopGlide()
         glide = viewModelScope.launch {
@@ -327,7 +357,7 @@ class PanelViewModel @Inject constructor(
         }
         trackpad.config = TrackpadConfig.from(settings)
         pointerMode.pointerAsTouch = settings.pointerAsTouch
-        bridge.boundKeyCode = settings.screenToggleKeyCode.takeIf { settings.screenToggleEnabled }
+        bridge.bindings = settings.activeKeyBindings()
         val autoHideChanged = settings.autoHidePointer != keyboard.settings.autoHidePointer
         reduce(KeyboardEvent.SettingsChanged(settings))
         _state.update { it.copy(settingsLoaded = true) }
@@ -338,12 +368,19 @@ class PanelViewModel @Inject constructor(
         stopGlide()
         idlePointer?.cancel()
         timers.values.forEach(Job::cancel)
-        bridge.boundKeyCode = null
+        bridge.bindings = emptyMap()
+        bridge.clicksActive = false
     }
 
     companion object {
         const val BACKGROUND = "panel-background"
         private const val CLICK_MS = 20L
         const val POINTER_IDLE_MS = 3_000L
+
+        /** Hold ids for the click keys; touch pointer ids are never negative. */
+        private fun clickKeyPointer(button: MouseButton): Long = -1L - button.ordinal
+
+        /** Matches the service's pointer window: hidden while collapsed or keyboard-only, and the dark panel can't click. */
+        private fun PanelUiState.showsPointer(): Boolean = power == PanelPower.ON && !collapsed && keyboard.view != PanelView.KEYBOARD
     }
 }

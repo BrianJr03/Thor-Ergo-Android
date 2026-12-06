@@ -5,6 +5,7 @@ import jr.brian.thorkbm.core.injection.InjectorStatus
 import jr.brian.thorkbm.core.injection.PanelPower
 import jr.brian.thorkbm.core.injection.ShizukuState
 import jr.brian.thorkbm.core.injection.accessibility.AccessibilityBridge
+import jr.brian.thorkbm.core.model.HardwareKeyAction
 import jr.brian.thorkbm.core.model.Language
 import jr.brian.thorkbm.core.model.NumericSetting
 import jr.brian.thorkbm.core.model.Settings
@@ -113,14 +114,68 @@ class SettingsStateHolderTest {
     @Test
     fun `learning a key binds the next hardware key and enables the toggle`() = runTest(UnconfinedTestDispatcher()) {
         val holder = holder()
-        holder.onIntent(SettingsIntent.LearnKey)
-        assertThat(holder.state.value.learningKey).isTrue()
+        holder.onIntent(SettingsIntent.LearnKey(HardwareKeyAction.SCREEN_TOGGLE))
+        assertThat(holder.state.value.learningKey).isEqualTo(HardwareKeyAction.SCREEN_TOGGLE)
         assertThat(bridge.onHardwareKey(131)).isTrue()
         runCurrent()
         assertThat(repository.current.screenToggleKeyCode).isEqualTo(131)
         assertThat(repository.current.screenToggleEnabled).isTrue()
-        assertThat(holder.state.value.learningKey).isFalse()
+        assertThat(holder.state.value.learningKey).isNull()
         assertThat(bridge.onHardwareKey(132)).isFalse()
+    }
+
+    @Test
+    fun `learning a click key binds it to that button only`() = runTest(UnconfinedTestDispatcher()) {
+        val holder = holder()
+        holder.onIntent(SettingsIntent.LearnKey(HardwareKeyAction.LEFT_CLICK))
+        assertThat(holder.state.value.learningKey).isEqualTo(HardwareKeyAction.LEFT_CLICK)
+        bridge.onHardwareKey(102)
+        runCurrent()
+        holder.onIntent(SettingsIntent.LearnKey(HardwareKeyAction.RIGHT_CLICK))
+        bridge.onHardwareKey(103)
+        runCurrent()
+        assertThat(repository.current.leftClickKeyCode).isEqualTo(102)
+        assertThat(repository.current.rightClickKeyCode).isEqualTo(103)
+        assertThat(repository.current.screenToggleKeyCode).isNull()
+        assertThat(repository.current.screenToggleEnabled).isFalse()
+    }
+
+    @Test
+    fun `a key bound to another action is refused with a note`() = runTest(UnconfinedTestDispatcher()) {
+        repository.update { it.copy(screenToggleKeyCode = 131, leftClickKeyCode = 102) }
+        val holder = holder()
+        holder.onIntent(SettingsIntent.LearnKey(HardwareKeyAction.RIGHT_CLICK))
+        bridge.onHardwareKey(131)
+        runCurrent()
+        holder.onIntent(SettingsIntent.LearnKey(HardwareKeyAction.RIGHT_CLICK))
+        bridge.onHardwareKey(102)
+        runCurrent()
+        assertThat(repository.current.rightClickKeyCode).isNull()
+        assertThat(holder.state.value.note).isEqualTo(SettingsNote.KEY_IN_USE)
+        assertThat(holder.state.value.learningKey).isNull()
+    }
+
+    @Test
+    fun `relearning the same key for its own action is allowed`() = runTest(UnconfinedTestDispatcher()) {
+        repository.update { it.copy(leftClickKeyCode = 102) }
+        val holder = holder()
+        holder.onIntent(SettingsIntent.LearnKey(HardwareKeyAction.LEFT_CLICK))
+        bridge.onHardwareKey(102)
+        runCurrent()
+        assertThat(repository.current.leftClickKeyCode).isEqualTo(102)
+        assertThat(holder.state.value.note).isEqualTo(SettingsNote.SAVED)
+    }
+
+    @Test
+    fun `clearing a key unbinds only that action`() = runTest(UnconfinedTestDispatcher()) {
+        repository.update { it.copy(screenToggleEnabled = true, screenToggleKeyCode = 131, leftClickKeyCode = 102, rightClickKeyCode = 103) }
+        val holder = holder()
+        holder.onIntent(SettingsIntent.ClearKey(HardwareKeyAction.RIGHT_CLICK))
+        assertThat(repository.current.rightClickKeyCode).isNull()
+        assertThat(repository.current.leftClickKeyCode).isEqualTo(102)
+        holder.onIntent(SettingsIntent.ClearKey(HardwareKeyAction.SCREEN_TOGGLE))
+        assertThat(repository.current.screenToggleKeyCode).isNull()
+        assertThat(repository.current.leftClickKeyCode).isEqualTo(102)
     }
 
     @Test

@@ -40,6 +40,10 @@ data class Settings(
     val screenToggleEnabled: Boolean = false,
     /** Android key code bound to the lower-screen toggle, or `null` for on-screen control only. */
     val screenToggleKeyCode: Int? = null,
+    /** Android key code that left-clicks at the pointer while held, or `null` for none. */
+    val leftClickKeyCode: Int? = null,
+    /** Android key code that right-clicks at the pointer while held, or `null` for none. */
+    val rightClickKeyCode: Int? = null,
     /** Look for a newer GitHub release each time the app starts. */
     val autoCheckUpdates: Boolean = true,
 ) {
@@ -58,6 +62,31 @@ data class Settings(
 
     fun toggled(setting: ToggleSetting): Settings = with(setting, !get(setting))
 
+    fun keyCode(action: HardwareKeyAction): Int? = when (action) {
+        HardwareKeyAction.SCREEN_TOGGLE -> screenToggleKeyCode
+        HardwareKeyAction.LEFT_CLICK -> leftClickKeyCode
+        HardwareKeyAction.RIGHT_CLICK -> rightClickKeyCode
+    }
+
+    /** Binds [code] to [action]; binding the screen key also turns the toggle on. `null` unbinds. */
+    fun withKey(action: HardwareKeyAction, code: Int?): Settings = when (action) {
+        HardwareKeyAction.SCREEN_TOGGLE -> copy(screenToggleKeyCode = code, screenToggleEnabled = screenToggleEnabled || code != null)
+        HardwareKeyAction.LEFT_CLICK -> copy(leftClickKeyCode = code)
+        HardwareKeyAction.RIGHT_CLICK -> copy(rightClickKeyCode = code)
+    }
+
+    /** The other action [code] is already bound to, if any. */
+    fun keyConflict(action: HardwareKeyAction, code: Int): HardwareKeyAction? =
+        HardwareKeyAction.entries.firstOrNull { it != action && keyCode(it) == code }
+
+    /** The keys the accessibility service should act on; the screen key only while its toggle is on. */
+    fun activeKeyBindings(): Map<Int, HardwareKeyAction> = buildMap {
+        for (action in HardwareKeyAction.entries.reversed()) {
+            if (action == HardwareKeyAction.SCREEN_TOGGLE && !screenToggleEnabled) continue
+            keyCode(action)?.let { put(it, action) }
+        }
+    }
+
     /** Clamps every numeric value; use after reading untrusted storage. */
     fun normalized(): Settings = NumericSetting.entries.fold(this) { acc, s -> acc.with(s, s.read(acc)) }
 }
@@ -71,6 +100,13 @@ enum class ScreenCorner {
 
     /** The next corner in [entries] order, wrapping around; the settings row cycles with it. */
     fun next(): ScreenCorner = entries[(ordinal + 1) % entries.size]
+}
+
+/** What a bound hardware key does. Earlier entries win if stored settings ever bind one key twice. */
+enum class HardwareKeyAction(val button: MouseButton?) {
+    SCREEN_TOGGLE(null),
+    LEFT_CLICK(MouseButton.LEFT),
+    RIGHT_CLICK(MouseButton.RIGHT),
 }
 
 enum class SettingUnit { NONE, MILLIS, TIMES }

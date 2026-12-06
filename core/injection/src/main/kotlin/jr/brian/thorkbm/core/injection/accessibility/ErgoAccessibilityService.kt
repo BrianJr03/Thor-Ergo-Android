@@ -31,9 +31,10 @@ class ErgoAccessibilityService : AccessibilityService(), AccessibilityActions {
 
     override fun onInterrupt() = Unit
 
-    override fun onKeyEvent(event: KeyEvent): Boolean {
-        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return bridge.owns(event.keyCode)
-        return bridge.onHardwareKey(event.keyCode)
+    override fun onKeyEvent(event: KeyEvent): Boolean = when (event.action) {
+        KeyEvent.ACTION_DOWN -> bridge.onHardwareKey(event.keyCode, down = true, repeat = event.repeatCount != 0)
+        KeyEvent.ACTION_UP -> bridge.onHardwareKey(event.keyCode, down = false)
+        else -> bridge.owns(event.keyCode)
     }
 
     override fun commitText(text: String): Boolean {

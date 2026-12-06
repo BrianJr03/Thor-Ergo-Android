@@ -119,7 +119,7 @@
     <string name="shizuku_not_running">请先启动 Shizuku</string>
     <string name="shizuku_connecting">正在连接…</string>
     <string name="step_accessibility_title">无障碍服务</string>
-    <string name="step_accessibility_body">向焦点输入框输入带重音的文字和中文，并处理屏幕开关键。未连接 Shizuku 时功能受限。</string>
+    <string name="step_accessibility_body">向焦点输入框输入带重音的文字和中文，并处理已绑定的实体按键。未连接 Shizuku 时功能受限。</string>
     <string name="step_notifications_title">通知</string>
     <string name="step_notifications_body">显示面板正在运行，并可将其停止。</string>
     <string name="action_grant">授予</string>
@@ -155,4 +155,9 @@
     <string name="update_install">安装</string>
     <string name="update_failed_title">更新失败</string>
     <string name="update_failed_body">无法下载或打开更新。</string>
+    <string name="setting_left_click_key">左键点击按键</string>
+    <string name="setting_right_click_key">右键点击按键</string>
+    <string name="mouse_hint_click_keys">按住点击键可拖动。在指针位置点击，仅在显示指针时有效。</string>
+    <string name="key_hint_system_buttons">部分系统按键（如主屏幕键）无法绑定。</string>
+    <string name="key_in_use">该按键已绑定到其他功能，请先在那里清除。</string>
 </resources>

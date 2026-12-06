@@ -119,7 +119,7 @@
     <string name="shizuku_not_running">Start Shizuku first</string>
     <string name="shizuku_connecting">Connecting…</string>
     <string name="step_accessibility_title">Accessibility service</string>
-    <string name="step_accessibility_body">Types accented and Chinese text into the focused field and handles the screen-toggle key. Without Shizuku it works in a limited mode.</string>
+    <string name="step_accessibility_body">Types accented and Chinese text into the focused field and handles the hardware keys you bind. Without Shizuku it works in a limited mode.</string>
     <string name="step_notifications_title">Notifications</string>
     <string name="step_notifications_body">Shows that the panel is running and lets you stop it.</string>
     <string name="action_grant">Grant</string>
@@ -158,4 +158,9 @@
     <string name="update_failed_title">Update failed</string>
     <string name="update_failed_body">The update could not be downloaded or opened.</string>
     <string name="update_versions" translatable="false">%1$s → %2$s</string>
+    <string name="setting_left_click_key">Left-click key</string>
+    <string name="setting_right_click_key">Right-click key</string>
+    <string name="mouse_hint_click_keys">Hold a click key to drag. It clicks at the pointer, and only while the pointer is shown.</string>
+    <string name="key_hint_system_buttons">Some system buttons, such as Home, can\'t be bound.</string>
+    <string name="key_in_use">That key is already bound to something else. Clear it there first.</string>
 </resources>

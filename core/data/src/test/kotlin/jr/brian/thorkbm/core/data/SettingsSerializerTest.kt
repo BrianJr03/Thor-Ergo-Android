@@ -16,7 +16,7 @@ class SettingsSerializerTest {
 
     @Test
     fun `round trips every field`() = runTest {
-        val settings = Settings(language = Language.DE_DE, uiLanguage = Language.FR_FR, view = PanelView.PAD, friction = 2, swipeTyping = true, screenToggleKeyCode = 131)
+        val settings = Settings(language = Language.DE_DE, uiLanguage = Language.FR_FR, view = PanelView.PAD, friction = 2, swipeTyping = true, screenToggleKeyCode = 131, leftClickKeyCode = 102, rightClickKeyCode = 103)
         val out = ByteArrayOutputStream()
         SettingsSerializer.writeTo(settings, out)
         assertThat(read(out.toString())).isEqualTo(settings)
@@ -25,6 +25,14 @@ class SettingsSerializerTest {
     @Test
     fun `missing and unknown keys fall back to defaults`() = runTest {
         assertThat(read("""{"language":"pt_PT","legacy":42}""")).isEqualTo(Settings(language = Language.PT_PT))
+    }
+
+    @Test
+    fun `settings saved before click keys load without them`() = runTest {
+        val loaded = read("""{"screenToggleEnabled":true,"screenToggleKeyCode":131}""")
+        assertThat(loaded.leftClickKeyCode).isNull()
+        assertThat(loaded.rightClickKeyCode).isNull()
+        assertThat(loaded.screenToggleKeyCode).isEqualTo(131)
     }
 
     @Test

@@ -45,4 +45,27 @@ class SettingsTest {
         assertThat(Settings().toggled(ToggleSetting.GLIDE).glide).isFalse()
         assertThat(Settings().toggled(ToggleSetting.SCREEN_TOGGLE).screenToggleEnabled).isTrue()
     }
+
+    @Test
+    fun `key bindings skip the screen key while its toggle is off`() {
+        val settings = Settings(screenToggleKeyCode = 131, leftClickKeyCode = 102, rightClickKeyCode = 103)
+        assertThat(settings.activeKeyBindings()).containsExactly(102, HardwareKeyAction.LEFT_CLICK, 103, HardwareKeyAction.RIGHT_CLICK)
+        assertThat(settings.copy(screenToggleEnabled = true).activeKeyBindings()).containsEntry(131, HardwareKeyAction.SCREEN_TOGGLE)
+    }
+
+    @Test
+    fun `a key stored twice goes to the earlier action`() {
+        val settings = Settings(screenToggleEnabled = true, screenToggleKeyCode = 102, leftClickKeyCode = 102)
+        assertThat(settings.activeKeyBindings()).containsExactly(102, HardwareKeyAction.SCREEN_TOGGLE)
+        assertThat(settings.keyConflict(HardwareKeyAction.RIGHT_CLICK, 102)).isEqualTo(HardwareKeyAction.SCREEN_TOGGLE)
+        assertThat(settings.keyConflict(HardwareKeyAction.RIGHT_CLICK, 104)).isNull()
+    }
+
+    @Test
+    fun `binding the screen key turns its toggle on, clearing leaves it`() {
+        val bound = Settings().withKey(HardwareKeyAction.SCREEN_TOGGLE, 131)
+        assertThat(bound.screenToggleEnabled).isTrue()
+        assertThat(bound.withKey(HardwareKeyAction.SCREEN_TOGGLE, null).screenToggleEnabled).isTrue()
+        assertThat(Settings().withKey(HardwareKeyAction.LEFT_CLICK, 102).screenToggleEnabled).isFalse()
+    }
 }

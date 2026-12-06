@@ -44,7 +44,8 @@ It is rebuilt in Kotlin and Jetpack Compose with the same layouts and behavior.
   - tap to click and two-finger right-click;
   - two-finger scroll with fine scaling;
   - inertial glide;
-  - drag while holding a header mouse button.
+  - drag while holding a header mouse button;
+  - left and right click from hardware buttons you bind (Settings → Mouse); hold one to drag.
 - Three views: keyboard + touchpad, keyboard only, touchpad only.
 - **Lower screen off.** This replaces the ArmadaOS version's AYN-button feature. It powers off
   only the lower panel; the game keeps running. You can trigger it from the menu
@@ -58,7 +59,7 @@ on the upper display keeps input focus. Input reaches the game in two ways:
 | Backend | What it enables |
 |---|---|
 | **[Shizuku](https://shizuku.rikka.app/)** (recommended) | Real key events, mouse movement, clicks and scrolling for any app, including games. It can also power off the lower panel. |
-| **Accessibility service** | Accented and Chinese text in the focused field, plus the hardware-key toggle. Without Shizuku, keys and taps only reach focused text fields. |
+| **Accessibility service** | Accented and Chinese text in the focused field, plus the hardware-key toggle and click keys. Without Shizuku, keys and taps only reach focused text fields. |
 
 A glove pointer on the upper screen shows where the trackpad is pointing. Some
 games ignore mouse input. For those, turn on **Settings → Mouse → Clicks as
