@@ -1,6 +1,15 @@
 # ThorKBM
 
-Global rules in `~/.claude/CLAUDE.md` apply. Releasing is the `ship-it` skill in `.claude/skills/`. ThorKBM is Command Panel's sister repo and first panel plugin; see `../command-panel/CLAUDE.md` ("ThorKBM") for the cross-repo rules, and `docs/ARCHITECTURE.md` before changing anything.
+Global rules in `~/.claude/CLAUDE.md` apply. Release commands (`ship-it`, `hotfix-it`, `install-release`) are global skills driven by the `## Release` block below. ThorKBM is Command Panel's sister repo and first panel plugin; see `../command-panel/CLAUDE.md` ("ThorKBM") for the cross-repo rules, and `docs/ARCHITECTURE.md` before changing anything.
+
+## Release
+
+- Ships from: `main`, directly. Ask before each gated step (commit, release notes, version) every time.
+- Cut: tag push (`git tag v<version> && git push origin v<version>`); the `release` job in `.github/workflows/android.yml` builds the signed APK and creates the GitHub Release with `RELEASE_NOTES.md` as its body.
+- Version: `VERSION` file (becomes `versionName`) and `versionCode` +1 in `app/build.gradle.kts`, committed together with the notes as `Release <version>`.
+- Build check: `./gradlew test`.
+- Hotfix: not set up (the updater only offers newer versions); ship a patch version instead.
+- Install: app id `jr.brian.thorkbm` (debug `.debug`). Local release signing from `keystore.properties`.
 
 ## Release rules
 
@@ -16,7 +25,7 @@ Global rules in `~/.claude/CLAUDE.md` apply. Releasing is the `ship-it` skill in
 - **Keep the `## <version>` headings**: the in-app updater reads the release body and shows only the sections newer than the installed version.
 - Style: `- **Feature:** what it does.`, plain bullets for end users, and say where to find a new setting.
 - Version: `VERSION` file (becomes `versionName`) plus `versionCode` in `app/build.gradle.kts`.
-- Written at release time (`ship-it`), not per commit.
+- Written at release time (`ship-it`), not per commit. Append adds a new `## <version>` section at the top under `# ThorKBM`; fresh replaces the file with the title and the new section.
 
 ## Squad
 
