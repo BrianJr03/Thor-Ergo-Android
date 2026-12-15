@@ -1,6 +1,6 @@
 # ThorKBM
 
-Global rules in `~/.claude/CLAUDE.md` apply. Releasing is the `ship-it` skill in `.claude/skills/`. ThorKBM is Command Panel's sister repo and first panel plugin; see `~/Desktop/Projects/command-panel/CLAUDE.md` ("ThorKBM") for the cross-repo rules, and `docs/ARCHITECTURE.md` before changing anything.
+Global rules in `~/.claude/CLAUDE.md` apply. Releasing is the `ship-it` skill in `.claude/skills/`. ThorKBM is Command Panel's sister repo and first panel plugin; see `../command-panel/CLAUDE.md` ("ThorKBM") for the cross-repo rules, and `docs/ARCHITECTURE.md` before changing anything.
 
 ## Release rules
 
